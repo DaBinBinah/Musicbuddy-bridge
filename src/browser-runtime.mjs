@@ -103,7 +103,6 @@ export function findChromiumBrowser({ platform = process.platform, env = process
 export function chromiumLaunchArguments({ port, profile, url }) {
   return [
     `--remote-debugging-port=${port}`,
-    "--remote-allow-origins=*",
     `--user-data-dir=${profile}`,
     "--disable-blink-features=AutomationControlled",
     "--exclude-switches=enable-automation",

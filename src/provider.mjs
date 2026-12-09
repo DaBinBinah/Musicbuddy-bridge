@@ -3,6 +3,7 @@ import { browserLogin, parseCredential, startWechatQrLogin, verifyManualToken } 
 import { handleChatCompletion } from "./client.mjs"
 import { errorResponse, ERROR_TEXT, parseJsonText, responseForError, sanitizeText } from "./http.mjs"
 import {
+  AUDIO_AUTO_CONFIRM_OPTION_KEY,
   MAX_CONCURRENCY,
   PLUGIN_ICON,
   PROVIDER_API,
@@ -43,6 +44,15 @@ export function createMusicbuddyProviderHooks(input = {}, options = {}) {
     if (typeof options.toolBridge === "boolean") return options.toolBridge
     try {
       return Boolean(input?.magpie?.option?.(PROVIDER_ID, TOOL_BRIDGE_OPTION_KEY))
+    } catch {
+      return false
+    }
+  }
+  const audioAutoConfirmEnabled = () => {
+    if (typeof options.audioAutoConfirm === "function") return Boolean(options.audioAutoConfirm())
+    if (typeof options.audioAutoConfirm === "boolean") return options.audioAutoConfirm
+    try {
+      return Boolean(input?.magpie?.option?.(PROVIDER_ID, AUDIO_AUTO_CONFIRM_OPTION_KEY))
     } catch {
       return false
     }
@@ -160,7 +170,15 @@ export function createMusicbuddyProviderHooks(input = {}, options = {}) {
             })
           }
           try {
-            if (isAudioSpeech) return await handleAudioSpeech({ token, body, signal: request.signal, fetchImpl })
+            if (isAudioSpeech) {
+              return await handleAudioSpeech({
+                token,
+                body,
+                autoConfirm: audioAutoConfirmEnabled(),
+                signal: request.signal,
+                fetchImpl,
+              })
+            }
             return await handleChatCompletion({
               token,
               body,

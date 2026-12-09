@@ -33,6 +33,7 @@ export const ERROR_TEXT = Object.freeze({
   gatewayTimeout: `${PROVIDER_NAME} 网关路由超时`,
   unsupportedEndpoint: `${PROVIDER_NAME} 只支持 /chat/completions 与 /audio/speech`,
   audioModelRequired: `${PROVIDER_NAME} 只接受音频模型 tme-standard、mureka_9.5、mureka_8`,
+  audioAutoConfirmRequired: `${PROVIDER_NAME} 作曲会消耗账号积分并自动确认费用；请先在插件选项中开启 audio_auto_confirm（独立代理请设置 MUSICBUDDY_AUDIO_AUTO_CONFIRM=1）后再调用 /v1/audio/speech`,
   audioInputMissing: `${PROVIDER_NAME} 没有可生成歌曲的文本`,
   audioQuoteMissing: `${PROVIDER_NAME} 没有返回歌曲生成报价`,
   audioTaskMissing: `${PROVIDER_NAME} 没有返回歌曲生成任务`,

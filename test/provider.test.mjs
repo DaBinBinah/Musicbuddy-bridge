@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import * as pluginModule from "../index.mjs"
+import { createProxyServer } from "../bin/musicbuddy-bridge-api.mjs"
 import { handleAudioSpeech } from "../src/audio.mjs"
 import { parseCredential, startWechatQrLogin, verifyManualToken } from "../src/auth.mjs"
+import { chromiumLaunchArguments } from "../src/browser-runtime.mjs"
 import { clearSessionCache, handleChatCompletion } from "../src/client.mjs"
 import { clearCatalogCache } from "../src/models.mjs"
 import { clearDailyLoginCache, clearPlanNameCache } from "../src/quota.mjs"
@@ -286,12 +288,17 @@ test("handleAudioSpeech completes quote confirmation, polls task, and streams MP
     throw new Error(`unexpected url: ${href}`)
   }
 
-  const badRes = await handleAudioSpeech({ token: "tok", body: { model: "glm-5.3", input: "写首歌" }, fetchImpl })
+  const blockedRes = await handleAudioSpeech({ token: "tok", body: { model: "mureka_9.5", input: "写一首温暖民谣" }, fetchImpl })
+  assert.equal(blockedRes.status, 403)
+  assert.equal(chatTurn, 0)
+
+  const badRes = await handleAudioSpeech({ token: "tok", body: { model: "glm-5.3", input: "写首歌" }, autoConfirm: true, fetchImpl })
   assert.equal(badRes.status, 400)
 
   const okRes = await handleAudioSpeech({
     token: "tok",
     body: { model: "mureka_9.5", input: "写一首温暖民谣" },
+    autoConfirm: true,
     fetchImpl,
     pollIntervalMs: 1,
   })
@@ -354,4 +361,53 @@ test("manual token, WeChat QR login, usage card, and daily login bootstrap dedup
   assert.equal(usage.windows[0].display, "10,996")
   assert.equal(usage.windows[1].display, "300")
   assert.equal(bootstrapCalls, 1)
+})
+
+test("standalone proxy enforces API key, Host, Origin, JSON Content-Type, and audio_auto_confirm", async () => {
+  const { server, apiKey } = createProxyServer({
+    host: "127.0.0.1",
+    port: 0,
+    envToken: "upstream-secret-token",
+    audioAutoConfirm: false,
+  })
+  assert.ok(apiKey && apiKey.length >= 32)
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve))
+  const address = server.address()
+  const base = `http://127.0.0.1:${address.port}`
+  try {
+    const health = await fetch(`${base}/health`)
+    assert.equal(health.status, 200)
+
+    const noKey = await fetch(`${base}/v1/models`)
+    assert.equal(noKey.status, 401)
+
+    const crossOrigin = await fetch(`${base}/v1/models`, {
+      headers: { authorization: `Bearer ${apiKey}`, origin: "https://evil.example" },
+    })
+    assert.equal(crossOrigin.status, 403)
+
+    const nonJson = await fetch(`${base}/v1/audio/speech`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${apiKey}`, "content-type": "text/plain" },
+      body: JSON.stringify({ model: "mureka_9.5", input: "song" }),
+    })
+    assert.equal(nonJson.status, 415)
+
+    const audioOff = await fetch(`${base}/v1/audio/speech`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: "mureka_9.5", input: "song" }),
+    })
+    assert.equal(audioOff.status, 403)
+
+    const okModels = await fetch(`${base}/v1/models`, {
+      headers: { authorization: `Bearer ${apiKey}` },
+    })
+    assert.equal(okModels.status, 200)
+  } finally {
+    await new Promise((resolve) => server.close(resolve))
+  }
+
+  const args = chromiumLaunchArguments({ port: 0, profile: "/tmp/p", url: "https://www.musicbuddy.cn/app" })
+  assert.ok(!args.includes("--remote-allow-origins=*"))
 })

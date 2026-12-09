@@ -24,6 +24,7 @@ export const CLIENT_VERSION = requiredText(provider.clientVersion, "clientVersio
 export const PLUGIN_ICON = String(manifest.magpie?.icon ?? "").trim()
 export const PROVIDER_OPTIONS = Array.isArray(provider.options) ? provider.options : []
 export const TOOL_BRIDGE_OPTION_KEY = "tool_bridge"
+export const AUDIO_AUTO_CONFIRM_OPTION_KEY = "audio_auto_confirm"
 export const FREE_PLAN_NAME = "免费版"
 
 const concurrency = Number(provider.maxConcurrency ?? manifest.magpie?.maxConcurrency)

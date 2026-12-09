@@ -371,11 +371,15 @@ async function peekAudioStream(response) {
 export async function handleAudioSpeech({
   token,
   body,
+  autoConfirm = false,
   signal,
   fetchImpl = fetch,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
 } = {}) {
   if (!token) return responseForError(upstreamError(401, ERROR_TEXT.signInMissing, { signIn: "expired" }))
+  if (!autoConfirm) {
+    return responseForError(upstreamError(403, ERROR_TEXT.audioAutoConfirmRequired, { code: "audio_auto_confirm_required" }))
+  }
   const modelId = textOf(body?.model)
   if (!isAudioOnlyModel(modelId)) {
     return responseForError(upstreamError(400, ERROR_TEXT.audioModelRequired, { code: "audio_model_required" }))
