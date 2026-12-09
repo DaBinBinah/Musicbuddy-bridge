@@ -224,7 +224,10 @@ export function createMusicbuddyProviderHooks(input = {}, options = {}) {
     provider: {
       id: PROVIDER_ID,
       async models(_provider, { auth: account } = {}) {
-        return catalogFor({ token: parseCredential(account).token, toolcall: toolBridgeEnabled(), fetchImpl })
+        const { token } = parseCredential(account)
+        const toolcall = toolBridgeEnabled()
+        if (!token) return staticCatalog({ toolcall })
+        return catalogFor({ token, toolcall, fetchImpl })
       },
     },
   }

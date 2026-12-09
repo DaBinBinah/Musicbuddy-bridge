@@ -69,6 +69,9 @@ test("provider.models() loads live catalog and falls back on upstream failure", 
     })
   }
   const hooks = await pluginModule.MusicbuddyBridgePlugin({}, { fetchImpl })
+  const unsigned = await hooks.provider.models(null, {})
+  assert.equal(Object.keys(unsigned).length, 10)
+  assert.equal(calls, 0)
   const catalog1 = await hooks.provider.models(null, { auth: { access: JSON.stringify({ token: "tok-1" }) } })
   const catalog2 = await hooks.provider.models(null, { auth: { access: JSON.stringify({ token: "tok-1" }) } })
   assert.equal(calls, 1)
