@@ -104,6 +104,7 @@ export function createMusicbuddyProviderHooks(input = {}, options = {}) {
         type: "api",
         label: "手动粘贴 Token",
         labels: { en: "Paste token" },
+        placeholder: "粘贴 musicBuddyHeaderToken（从 musicbuddy.cn localStorage 复制）",
         prompts: [
           {
             type: "text",

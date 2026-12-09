@@ -102,8 +102,17 @@ export async function verifyManualToken(rawInput, { signal, fetchImpl = fetch } 
   }
 }
 
+function escapeHtmlAttr(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+}
+
 function qrPageHtml(qrUrl) {
-  const safeUrl = String(qrUrl).replace(/"/g, "&quot;")
+  const safeUrl = escapeHtmlAttr(qrUrl)
   return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>${PROVIDER_NAME} 微信扫码登录</title>
 <style>body{font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;background:#f9fbff;color:#111}
 img{width:280px;height:280px;border:1px solid #dde3ee;border-radius:12px;background:#fff}

@@ -471,6 +471,7 @@ export async function handleChatCompletion({
   }
   if (!messages.length) return responseForError(upstreamError(400, ERROR_TEXT.emptyMessages, { code: "empty_messages" }))
   const modelId = String(body?.model ?? "").trim()
+  if (!modelId) return responseForError(upstreamError(400, ERROR_TEXT.invalidRequest, { code: "missing_model" }))
   if (isAudioOnlyModel(modelId)) return responseForError(audioOnlyChatError())
 
   let response

@@ -1,12 +1,12 @@
 {
   "name": "musicbuddy-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MusicBuddy (Tencent Music) provider plugin for Magpie & OpenCode: WeChat QR / browser / token sign-in, AG-UI SSE chat, 10 models (chat/lyrics + /v1/audio/speech music generation), points usage card, daily 1000-point bootstrap, and optional tool bridge.",
   "type": "module",
   "main": "./index.mjs",
   "exports": "./index.mjs",
   "bin": {
-    "musicbuddy-bridge-api": "./bin/musicbuddy-bridge-api.mjs"
+    "musicbuddy-bridge-api": "bin/musicbuddy-bridge-api.mjs"
   },
   "files": [
     "index.mjs",
@@ -34,7 +34,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/DaBinBinah/Musicbuddy-bridge.git"
+    "url": "git+https://github.com/DaBinBinah/Musicbuddy-bridge.git"
   },
   "magpie": {
     "name": "MusicBuddy",
