@@ -1,6 +1,6 @@
 {
   "name": "musicbuddy-bridge",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": "DaBin (https://github.com/DaBinBinah)",
   "description": "MusicBuddy (Tencent Music) provider plugin for Magpie & OpenCode: WeChat QR / browser / token sign-in, AG-UI SSE chat, 10 models (chat/lyrics + opt-in /v1/audio/speech music generation), points usage card, daily 1000-point bootstrap, and optional tool bridge.",
   "type": "module",
